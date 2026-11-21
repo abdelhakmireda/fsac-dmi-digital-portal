@@ -103,10 +103,15 @@ img.brand-icon {
     display: none;
 }
 
+button.theme-switch.menu-toggle {
+    display: none;
+}
+
 @media (max-width: 768px) {
 
     .brand-text-principale small,
-    .navbar-header-vitrine a {
+    .navbar-header-vitrine a,
+    .right-header-vitrine .principale-button {
         display: none;
     }
 
@@ -133,5 +138,9 @@ img.brand-icon {
 
     .menu-toggle {
         display: inline-block;
+    }
+
+    button.theme-switch.menu-toggle {
+        display: block;
     }
 }

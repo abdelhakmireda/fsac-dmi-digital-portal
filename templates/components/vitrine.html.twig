@@ -1,8 +1,5 @@
 <header class="site-header">
     <section class="header-vitrine container">
-        <button type="button" data-go="avatar">
-            Changer d'avatar
-        </button>
         <section class="left-header-vitrine">
             <a class="left-header-vitrine-brand" href="{{ path('app_home') }}">
                 <img class="brand-icon" src="{{ asset('/avatars/fsac/dmi-icon.svg') }}" alt="Logo DMI Digital">
@@ -25,6 +22,7 @@
                 <span aria-hidden="true" class="theme-switch__sun">☀</span>
                 <span aria-hidden="true" class="theme-switch__moon">☾</span>
             </button>
+            <button type="button" data-go="avatar" class="icon-action">⮌</button>
             <button aria-label="Ouvrir le menu" class="theme-switch menu-toggle" type="button">☰</button>
             <a class="principale-button" href="">Connexion ↗</a>
         </section>
@@ -41,3 +39,12 @@
         </section>
     </section>
 </header>
+<body>
+<img
+    class="vitrine-avatar"
+    data-vitrine-avatar
+    data-man-src="{{ asset('images/etudiant-fsac-optimise.webp') }}"
+    data-woman-src="{{ asset('images/etudiante-fsac-optimisee.webp') }}"
+    alt="Mon avatar"
+>
+</body>

@@ -5,371 +5,288 @@ import './styles/pages/loading.css';
 import './styles/pages/chose-avatar.css';
 import './styles/pages/vitrine.css';
 
-/* =========================================================
-   CONFIGURATION
-========================================================= */
-
+const html = document.documentElement;
+const body = document.body;
 const app = document.querySelector('#fsac-app');
+const loader = document.querySelector('#page-loader');
+const menu = document.querySelector('.mobile-menu');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const AVATAR_KEY = 'fsac-selected-avatar';
 
-if (app) {
-    const html = document.documentElement;
+const stages = app ? [...app.querySelectorAll('[data-stage]')] : [];
+const loadingStage = app?.querySelector('[data-stage="loading"]');
+const bar = app?.querySelector('[data-loading-bar]');
+const percent = app?.querySelector('[data-loading-percent]');
+const avatar = app?.querySelector('.avatar-image');
 
-    const stages = [...app.querySelectorAll('[data-stage]')];
+let loadingTimer = null;
+let avatarTimer = null;
+let transitionTimer = null;
+let currentStage = 'loading';
+let transitioning = false;
+let loaderVisible = false;
 
-    const loadingStage = app.querySelector('[data-stage="loading"]');
-    const avatarStage  = app.querySelector('[data-stage="avatar"]');
-    const vitrineStage = app.querySelector('[data-stage="vitrine"]');
+const clearLoading = () => {
+    clearInterval(loadingTimer);
+    loadingTimer = null;
+};
 
-    const bar = app.querySelector('[data-loading-bar]');
-    const percent = app.querySelector('[data-loading-percent]');
+const closeMenu = () => {
+    if (!menu) return;
+    menu.hidden = true;
+    body.style.overflow = '';
+};
 
-    const avatar = app.querySelector('.avatar-image');
-    const avatarButtons = app.querySelectorAll('[data-select-avatar]');
+const openMenu = () => {
+    if (!menu) return;
+    menu.hidden = false;
+    body.style.overflow = 'hidden';
+};
 
-    const mobileMenu = app.querySelector('.mobile-menu');
+const showLoader = () => {
+    if (!loader || loaderVisible) return;
+    loaderVisible = true;
+    loader.classList.add('is-active');
+    loader.setAttribute('aria-hidden', 'false');
+};
 
-    let loadingTimer = null;
-    let avatarTimer = null;
-    let transitionTimer = null;
+const hideLoader = () => {
+    if (!loader) return;
+    loaderVisible = false;
+    loader.classList.remove('is-active');
+    loader.setAttribute('aria-hidden', 'true');
+};
 
-    let transitioning = false;
-    let currentStage = 'loading';
+const updateTheme = () => {
+    const dark = html.dataset.theme === 'dark';
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+        button.setAttribute('aria-label', dark ? 'Passer en mode clair' : 'Passer en mode sombre');
+    });
+};
 
-    const reducedMotion = window.matchMedia(
-        '(prefers-reduced-motion: reduce)'
-    ).matches;
+const toggleTheme = () => {
+    html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+    updateTheme();
+};
 
+const getAvatar = () => {
+    try {
+        const saved = localStorage.getItem(AVATAR_KEY);
+        return ['man', 'woman'].includes(saved) ? saved : 'man';
+    } catch {
+        return 'man';
+    }
+};
 
-/* =========================================================
-   1. UTILITAIRES
-========================================================= */
+const updateAvatars = (type = getAvatar()) => {
+    document.querySelectorAll('.avatar-image, [data-vitrine-avatar]').forEach(image => {
+        const src = image.dataset[`${type}Src`];
+        if (src) image.src = src;
+        image.alt = type === 'woman' ? 'Avatar étudiante FSAC' : 'Avatar étudiant FSAC';
+    });
 
-    function stopLoading() {
-        clearInterval(loadingTimer);
-        loadingTimer = null;
+    document.querySelectorAll('[data-select-avatar]').forEach(button => {
+        const selected = button.dataset.selectAvatar === type;
+        button.setAttribute('aria-pressed', String(selected));
+        button.classList.toggle('is-selected', selected);
+    });
+};
+
+const selectAvatar = button => {
+    if (!avatar || avatar.classList.contains('is-changing')) return;
+    const type = button.dataset.selectAvatar;
+    if (!['man', 'woman'].includes(type) || button.getAttribute('aria-pressed') === 'true') return;
+
+    avatar.classList.add('is-changing');
+    clearTimeout(avatarTimer);
+
+    avatarTimer = setTimeout(() => {
+        try {
+            localStorage.setItem(AVATAR_KEY, type);
+        } catch {}
+        updateAvatars(type);
+        avatar.classList.remove('is-changing');
+        avatarTimer = null;
+    }, reducedMotion ? 0 : 150);
+};
+
+const showStage = name => {
+    if (!app || transitioning) return;
+    const next = app.querySelector(`[data-stage="${name}"]`);
+    if (!next) return;
+
+    if (currentStage === name) {
+        if (name === 'loading') startLoading();
+        return;
     }
 
-    function closeMenu() {
-        if (!mobileMenu) return;
+    clearLoading();
+    clearTimeout(transitionTimer);
+    closeMenu();
 
-        mobileMenu.hidden = true;
-        document.body.style.overflow = '';
+    const current = app.querySelector('[data-stage]:not([hidden])');
+
+    if (current?.dataset.stage === 'avatar' && name === 'vitrine' && !reducedMotion) {
+        transitioning = true;
+        next.hidden = false;
+        current.classList.remove('stage-enter', 'stage-leave');
+        next.classList.remove('stage-enter', 'stage-leave');
+        void current.offsetWidth;
+        current.classList.add('stage-leave');
+        next.classList.add('stage-enter');
+        currentStage = name;
+
+        let finished = false;
+        const finish = () => {
+            if (finished) return;
+            finished = true;
+            current.hidden = true;
+            current.classList.remove('stage-leave');
+            next.classList.remove('stage-enter');
+            transitioning = false;
+            current.removeEventListener('animationend', onEnd);
+            clearTimeout(transitionTimer);
+        };
+        const onEnd = event => {
+            if (event.target === current) finish();
+        };
+
+        current.addEventListener('animationend', onEnd);
+        transitionTimer = setTimeout(finish, 1000);
+        return;
     }
 
-    function openMenu() {
-        if (!mobileMenu) return;
+    stages.forEach(stage => {
+        stage.hidden = stage !== next;
+        stage.classList.remove('stage-enter', 'stage-leave');
+    });
 
-        mobileMenu.hidden = false;
-        document.body.style.overflow = 'hidden';
+    currentStage = name;
+
+    if (!reducedMotion) {
+        next.classList.add('stage-enter');
+        next.addEventListener('animationend', event => {
+            if (event.target === next) next.classList.remove('stage-enter');
+        }, { once: true });
     }
 
-    function updateThemeButton() {
-        const isDark = html.dataset.theme === 'dark';
+    if (name === 'loading') startLoading();
+};
 
-        document.querySelectorAll('[data-theme-toggle]').forEach(button => {
-            button.setAttribute(
-                'aria-label',
-                isDark ? 'Passer en mode clair' : 'Passer en mode sombre'
-            );
-        });
+function startLoading() {
+    clearLoading();
+    let progress = 0;
+
+    if (bar) bar.value = 0;
+    if (percent) percent.textContent = '0%';
+    loadingStage?.style.setProperty('--loading-progress', '0%');
+
+    if (reducedMotion) {
+        showStage('avatar');
+        return;
     }
 
-    function toggleTheme() {
-        html.dataset.theme = html.dataset.theme === 'dark'
-            ? 'light'
-            : 'dark';
+    loadingTimer = setInterval(() => {
+        progress++;
+        if (bar) bar.value = progress;
+        if (percent) percent.textContent = `${progress}%`;
+        loadingStage?.style.setProperty('--loading-progress', `${progress}%`);
 
-        updateThemeButton();
-    }
-
-
-/* =========================================================
-   2. CHARGEMENT
-   Compatible loader SVG seul ou barre + pourcentage
-========================================================= */
-
-    function startLoading() {
-        stopLoading();
-
-        let progress = 0;
-
-        if (bar) bar.value = 0;
-        if (percent) percent.textContent = '0%';
-
-        if (loadingStage) {
-            loadingStage.style.setProperty('--loading-progress', '0%');
-        }
-
-        if (reducedMotion) {
+        if (progress >= 100) {
+            clearLoading();
             showStage('avatar');
-            return;
         }
+    }, 15);
+}
 
-        loadingTimer = setInterval(() => {
-            progress++;
+document.addEventListener('click', event => {
+    const target = event.target;
 
-            if (bar) {
-                bar.value = progress;
-            }
-
-            if (percent) {
-                percent.textContent = `${progress}%`;
-            }
-
-            if (loadingStage) {
-                loadingStage.style.setProperty(
-                    '--loading-progress',
-                    `${progress}%`
-                );
-            }
-
-            if (progress >= 100) {
-                stopLoading();
-                showStage('avatar');
-            }
-        }, 30);
+    const menuToggle = target.closest('.menu-toggle');
+    if (menuToggle) {
+        event.preventDefault();
+        openMenu();
+        return;
     }
 
-
-/* =========================================================
-   3. NAVIGATION ENTRE LES 3 ÉTAPES
-========================================================= */
-
-    function showStage(stageName) {
-        if (transitioning) return;
-
-        const nextStage = app.querySelector(
-            `[data-stage="${stageName}"]`
-        );
-
-        if (!nextStage) {
-            console.warn(`Étape introuvable : ${stageName}`);
-            return;
-        }
-
-        if (currentStage === stageName) {
-            if (stageName === 'loading') {
-                startLoading();
-            }
-            return;
-        }
-
-        stopLoading();
+    const menuClose = target.closest('.menu-close');
+    if (menuClose) {
+        event.preventDefault();
         closeMenu();
-
-        const current = app.querySelector('[data-stage]:not([hidden])');
-
-        clearTimeout(transitionTimer);
-
-        /* Transition Avatar -> Vitrine */
-
-        if (
-            current &&
-            current.dataset.stage === 'avatar' &&
-            stageName === 'vitrine' &&
-            !reducedMotion
-        ) {
-            transitioning = true;
-
-            nextStage.hidden = false;
-
-            current.classList.remove('stage-enter', 'stage-leave');
-            nextStage.classList.remove('stage-enter', 'stage-leave');
-
-            current.classList.add('stage-leave');
-            nextStage.classList.add('stage-enter');
-
-            currentStage = stageName;
-
-            const finishTransition = () => {
-                current.hidden = true;
-                current.classList.remove('stage-leave');
-
-                nextStage.classList.remove('stage-enter');
-
-                transitioning = false;
-
-                current.removeEventListener(
-                    'animationend',
-                    onAnimationEnd
-                );
-            };
-
-            const onAnimationEnd = event => {
-                if (event.target !== current) return;
-                finishTransition();
-            };
-
-            current.addEventListener('animationend', onAnimationEnd);
-
-            // Sécurité si l'animation CSS n'existe pas
-            transitionTimer = setTimeout(finishTransition, 1000);
-
-            return;
-        }
-
-        /* Navigation normale */
-
-        stages.forEach(section => {
-            section.hidden = section !== nextStage;
-            section.classList.remove('stage-leave', 'stage-enter');
-        });
-
-        currentStage = stageName;
-
-        if (!reducedMotion) {
-            nextStage.classList.add('stage-enter');
-
-            nextStage.addEventListener('animationend', () => {
-                nextStage.classList.remove('stage-enter');
-            }, { once: true });
-        }
-
-        if (stageName === 'loading') {
-            startLoading();
-        }
+        return;
     }
 
-
-/* =========================================================
-   4. CHOIX DE L'AVATAR
-========================================================= */
-
-    function selectAvatar(button) {
-        if (!avatar) return;
-
-        if (avatar.classList.contains('is-changing')) return;
-
-        const avatarType = button.dataset.selectAvatar;
-
-        if (avatarType !== 'man' && avatarType !== 'woman') return;
-
-        if (button.getAttribute('aria-pressed') === 'true') return;
-
-        avatar.classList.add('is-changing');
-
-        clearTimeout(avatarTimer);
-
-        avatarTimer = setTimeout(() => {
-            const isWoman = avatarType === 'woman';
-
-            const newSrc = isWoman
-                ? avatar.dataset.womanSrc
-                : avatar.dataset.manSrc;
-
-            if (newSrc) {
-                avatar.src = newSrc;
-            }
-
-            avatar.alt = isWoman
-                ? 'Avatar étudiante FSAC'
-                : 'Avatar étudiant FSAC';
-
-            avatarButtons.forEach(btn => {
-                btn.setAttribute(
-                    'aria-pressed',
-                    String(btn === button)
-                );
-            });
-
-            avatar.classList.remove('is-changing');
-        }, reducedMotion ? 0 : 150);
+    if (menu && !menu.hidden && target === menu) {
+        closeMenu();
+        return;
     }
 
+    const navigation = target.closest('[data-go]');
+    if (navigation) {
+        event.preventDefault();
+        showStage(navigation.dataset.go);
+        return;
+    }
 
-/* =========================================================
-   5. INTERACTIONS
-   Gestion centralisée des clics
-========================================================= */
+    const themeButton = target.closest('[data-theme-toggle]');
+    if (themeButton) {
+        event.preventDefault();
+        toggleTheme();
+        return;
+    }
 
-    document.addEventListener('click', event => {
+    const avatarButton = target.closest('[data-select-avatar]');
+    if (avatarButton) selectAvatar(avatarButton);
+});
 
-        /* Ouverture du menu mobile */
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu && !menu.hidden) closeMenu();
+});
 
-        const menuToggle = event.target.closest('.menu-toggle');
+document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.defaultPrevented) return;
 
-        if (menuToggle) {
-            event.preventDefault();
-            openMenu();
-            return;
-        }
+    if (
+        event.ctrlKey || event.shiftKey || event.altKey || event.metaKey ||
+        link.target === '_blank' || link.hasAttribute('download') ||
+        link.hasAttribute('data-no-loader') || link.hasAttribute('data-go') ||
+        link.getAttribute('href').startsWith('#') ||
+        link.origin !== location.origin || link.href === location.href
+    ) return;
 
-        /* Fermeture du menu */
+    showLoader();
+});
 
-        const menuClose = event.target.closest('.menu-close');
+document.addEventListener('submit', event => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || form.hasAttribute('data-no-loader') || form.target === '_blank') return;
+    showLoader();
+});
 
-        if (menuClose) {
-            event.preventDefault();
-            closeMenu();
-            return;
-        }
+document.addEventListener('turbo:before-visit', showLoader);
+document.addEventListener('turbo:before-fetch-request', event => {
+    if (!event.target.closest('turbo-frame')) showLoader();
+});
+document.addEventListener('turbo:load', hideLoader);
+document.addEventListener('turbo:render', hideLoader);
+document.addEventListener('turbo:before-cache', hideLoader);
 
-        /* Fermeture en cliquant sur le backdrop */
+window.addEventListener('load', hideLoader);
+window.addEventListener('pageshow', hideLoader);
 
-        if (
-            mobileMenu &&
-            !mobileMenu.hidden &&
-            event.target === mobileMenu
-        ) {
-            closeMenu();
-            return;
-        }
+const initialize = () => {
+    updateTheme();
+    updateAvatars();
 
-        /* Navigation par data-go */
+    if (!app || !stages.length) return;
 
-        const navigation = event.target.closest('[data-go]');
-
-        if (navigation) {
-            event.preventDefault();
-
-            const destination = navigation.dataset.go;
-
-            showStage(destination);
-            return;
-        }
-
-        /* Mode sombre / clair */
-
-        const themeButton = event.target.closest('[data-theme-toggle]');
-
-        if (themeButton) {
-            event.preventDefault();
-            toggleTheme();
-            return;
-        }
-
-        /* Sélection de l'avatar */
-
-        const avatarButton = event.target.closest('[data-select-avatar]');
-
-        if (avatarButton) {
-            selectAvatar(avatarButton);
-        }
-    });
-
-
-/* =========================================================
-   6. FERMETURE AVEC ESCAPE
-========================================================= */
-
-    document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && mobileMenu && !mobileMenu.hidden) {
-            closeMenu();
-        }
-    });
-
-
-/* =========================================================
-   7. INITIALISATION
-========================================================= */
-
-    updateThemeButton();
-
-    stages.forEach(section => {
-        section.hidden = section.dataset.stage !== 'loading';
+    stages.forEach(stage => {
+        stage.hidden = stage.dataset.stage !== 'loading';
     });
 
     currentStage = 'loading';
-
     startLoading();
-}
+};
+
+initialize();

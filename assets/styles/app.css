@@ -165,7 +165,33 @@ body::before {
 .stage-enter {
     animation: stageIn .9s var(--ease) both;
 }
+.gradient-title {
+    background:linear-gradient( 100deg, #416bf1 0%, #8364e9 35%, #308edd 65%, #416bf1 100% );
 
+    background-size: 200% 100%;
+    background-position: 0% 50%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: gradient-flow 4s ease-in-out infinite alternate;
+}
+
+@keyframes gradient-flow {
+    from {
+        background-position: 0% 50%;
+    }
+
+    to {
+        background-position: 100% 50%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gradient-title {
+        animation: none;
+        background-position: 50% 50%;
+    }
+}
 /* Reflet du background */
 @keyframes reflection {
 
@@ -274,6 +300,7 @@ img.avatar-header {
     border-radius: var(--radius);
     padding: 10px 14px;
     cursor: pointer;
+    font-size: 15px;
     transition: transform var(--transition) var(--ease), box-shadow var(--transition) var(--ease);
 }
 
@@ -331,6 +358,9 @@ html[data-theme="dark"] .theme-switch__moon {
 }
 
 @media (max-width: 768px) {
+    .principale-button{
+        font-size: 10px;
+    }
     .container {
         width: 95%;
     }
