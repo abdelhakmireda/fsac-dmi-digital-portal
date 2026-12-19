@@ -1,50 +1,401 @@
-<header class="site-header">
-    <section class="header-vitrine container">
-        <section class="left-header-vitrine">
-            <a class="left-header-vitrine-brand" href="{{ path('app_home') }}">
-                <img class="brand-icon" src="{{ asset('/avatars/fsac/dmi-icon.svg') }}" alt="Logo DMI Digital">
-                <div class="brand-text-principale">
-                    <strong>DMI <span>Digital</span></strong>
-                    <small>Mathématiques & Informatique · FSAC</small>
-                </div>
-            </a>
-        </section>
-
-        <section class="navbar-header-vitrine">
-            <a href="">Accueil</a>
-            <a href="">Département</a>
-            <a href="">Services</a>
-            <a href="">Suivi</a>
-        </section>
-
-        <section class="right-header-vitrine">
-            <button aria-label="Passer en mode sombre" class="theme-switch" data-theme-toggle type="button">
-                <span aria-hidden="true" class="theme-switch__sun">☀</span>
-                <span aria-hidden="true" class="theme-switch__moon">☾</span>
-            </button>
-            <button type="button" data-go="avatar" class="icon-action">⮌</button>
-            <button aria-label="Ouvrir le menu" class="theme-switch menu-toggle" type="button">☰</button>
-            <a class="principale-button" href="">Connexion ↗</a>
-        </section>
-
-        <section class="mobile-menu" hidden>
-            <nav aria-label="Navigation mobile">
-                <button class="theme-switch menu-close" aria-label="Fermer le menu" type="button">X</button>
-                <a href="" aria-current="page">Accueil</a>
-                <a href="">Département</a>
-                <a href="">Services</a>
-                <a href="">Suivi</a>
-                <a href="">Connexion</a>
-            </nav>
-        </section>
-    </section>
+{# VITRINE DMI — modifier les données ici. Aucun include, aucun composant Twig séparé. #}
+{% set services = [
+  {
+    "icon": "file",
+    "badge": "Sans compte",
+    "title": "Demande de recorrection",
+    "description": "Déposer une demande de réexamen de note auprès du département.",
+    "detail": "Étudiants : identifiants académiques, filière, module, session, lieu de passage et motif. La demande sera transmise au professeur concerné après orientation par l’administration.",
+    "sansCompte": true
+  },
+  {
+    "icon": "search",
+    "badge": "Sans compte",
+    "title": "Suivre une demande",
+    "description": "Retrouver l’état d’avancement de ses demandes de recorrection.",
+    "detail": "Consultation sécurisée sans compte étudiant. Les modalités de vérification seront définies lors du développement du suivi.",
+    "sansCompte": true
+  },
+  {
+    "icon": "calendar",
+    "badge": "Enseignants",
+    "title": "Réservation de salle",
+    "description": "Demander un créneau pour une soutenance, un événement ou une activité pédagogique.",
+    "detail": "Choix de la salle, créneau, motif. Le chef du département valide ou refuse la réservation. Ce service ne gère pas les examens.",
+    "sansCompte": false
+  },
+  {
+    "icon": "server",
+    "badge": "Doctorants et enseignants",
+    "title": "Machine virtuelle",
+    "description": "Demander une ressource de calcul existante ou personnalisée.",
+    "detail": "Choix d’une machine ou saisie des besoins (système, CPU, mémoire, stockage). Validation par le chef du département.",
+    "sansCompte": false
+  },
+  {
+    "icon": "file",
+    "badge": "Doctorants",
+    "title": "Demande de vacation",
+    "description": "Transmettre une demande de vacation au chef du département.",
+    "detail": "Le doctorant pourra déposer la demande depuis son compte et consulter son traitement.",
+    "sansCompte": false
+  },
+  {
+    "icon": "file",
+    "badge": "Doctorants",
+    "title": "Attestation de vacation",
+    "description": "Solliciter une attestation de vacation effectuée.",
+    "detail": "La demande sera adressée au chef du département, avec consultation possible par l’administration.",
+    "sansCompte": false
+  },
+  {
+    "icon": "mail",
+    "badge": "Doctorants",
+    "title": "Lettre de recommandation",
+    "description": "Adresser une demande de lettre à un professeur.",
+    "detail": "Le doctorant choisira le professeur destinataire et précisera le contexte de la recommandation.",
+    "sansCompte": false
+  }
+] %}
+{% set actualites = [
+  {
+    "icon": "megaphone",
+    "badge": "Information du portail",
+    "title": "DMI Digital en préparation",
+    "description": "La vitrine présente les futures démarches. Les formulaires et les espaces authentifiés seront activés progressivement.",
+    "urgent": false,
+    "popup": false
+  },
+  {
+    "icon": "file",
+    "badge": "Annonces officielles",
+    "title": "Suivre les avis de la FSAC",
+    "description": "Retrouvez les annonces, délais et avis publiés par la faculté sur son site officiel.",
+    "link": "https://fsac.univh2c.ma/front/annonces.html",
+    "cta": "Consulter les annonces",
+    "urgent": false,
+    "popup": false
+  },
+  {
+    "icon": "calendar",
+    "badge": "Événements officiels",
+    "title": "La vie scientifique et universitaire",
+    "description": "Consultez les événements annoncés par la faculté.",
+    "link": "https://fsac.univh2c.ma/front/events.html",
+    "cta": "Consulter les événements",
+    "urgent": false,
+    "popup": false
+  }
+] %}
+{% set formations = [
+  {
+    "icon": "book",
+    "badge": "Licence",
+    "title": "Construire les fondamentaux",
+    "description": "Découvrir le cycle de licence et les enseignements de mathématiques et d’informatique.",
+    "detail": "Les intitulés exacts, conditions d’accès et programmes devront être renseignés à partir des formations accréditées.",
+    "estCycle": true
+  },
+  {
+    "icon": "layers",
+    "badge": "Master",
+    "title": "Approfondir et se spécialiser",
+    "description": "Explorer les parcours de spécialisation scientifique.",
+    "detail": "La liste des masters et les modalités de candidature seront publiées après validation officielle.",
+    "estCycle": true
+  },
+  {
+    "icon": "research",
+    "badge": "Doctorat",
+    "title": "Développer la recherche",
+    "description": "S’orienter vers la recherche et les travaux doctoraux.",
+    "detail": "Les formations doctorales, sujets et conditions d’admission seront renseignés à partir des informations officielles.",
+    "estCycle": true
+  },
+  {
+    "icon": "research",
+    "badge": "Laboratoires",
+    "title": "Équipes et axes de recherche",
+    "description": "Découvrir les structures de recherche associées au département.",
+    "detail": "Les noms des laboratoires et leurs axes scientifiques restent à confirmer.",
+    "estCycle": false
+  }
+] %}
+{% set ressources = [
+  {
+    "icon": "globe",
+    "badge": "Site officiel",
+    "title": "Faculté des Sciences Aïn Chock",
+    "description": "Informations institutionnelles, formations et vie universitaire.",
+    "link": "https://fsac.univh2c.ma/front/index.html",
+    "cta": "Ouvrir le site"
+  },
+  {
+    "icon": "globe",
+    "badge": "Site officiel",
+    "title": "Université Hassan II de Casablanca",
+    "description": "Actualités et services de l’université.",
+    "link": "https://www.univh2c.ma/",
+    "cta": "Ouvrir le site"
+  },
+  {
+    "icon": "megaphone",
+    "badge": "Site officiel",
+    "title": "Annonces de la faculté",
+    "description": "Avis et communications officielles publiés par la FSAC.",
+    "link": "https://fsac.univh2c.ma/front/annonces.html",
+    "cta": "Voir les annonces"
+  }
+] %}
+{% set sections = {
+  "services": {
+    "badge": "Services numériques",
+    "before": "Vos démarches,",
+    "accent": "autrement.",
+    "description": "Un point d’entrée pour les services numériques du département. Les démarches ci-dessous sont en préparation."
+  },
+  "actualites": {
+    "badge": "Rester informé",
+    "before": "Annonces &",
+    "accent": "actualités.",
+    "description": "Retrouvez les informations du portail et les publications officielles de la faculté."
+  },
+  "departement": {
+    "badge": "Notre département",
+    "before": "Mathématiques",
+    "accent": "& Informatique.",
+    "description": "Former, transmettre et faire avancer la recherche à la Faculté des Sciences Aïn Chock."
+  },
+  "formations": {
+    "badge": "Parcours & recherche",
+    "before": "Nos formations",
+    "accent": "et laboratoires.",
+    "description": "Trois cycles d’études et un espace dédié à la recherche. Les listes de formations seront complétées après validation."
+  },
+  "ressources": {
+    "badge": "Ressources utiles",
+    "before": "Tout à",
+    "accent": "portée de clic.",
+    "description": "Les accès institutionnels à conserver à portée de main."
+  }
+} %}
+{% set chef = {
+  "nom": "",
+  "photo": "",
+  "message": ""
+} %}
+{% set chiffres = [
+  {
+    "label": "Enseignants",
+    "valeur": null
+  },
+  {
+    "label": "Formations",
+    "valeur": null
+  },
+  {
+    "label": "Laboratoires",
+    "valeur": null
+  },
+  {
+    "label": "Étudiants",
+    "valeur": null
+  }
+] %}
+{% set navigation = [
+  {
+    "id": "accueil",
+    "label": "Accueil"
+  },
+  {
+    "id": "services",
+    "label": "Services"
+  },
+  {
+    "id": "actualites",
+    "label": "Actualités"
+  },
+  {
+    "id": "departement",
+    "label": "Département"
+  },
+  {
+    "id": "formations",
+    "label": "Formations"
+  },
+  {
+    "id": "ressources",
+    "label": "Ressources"
+  }
+] %}
+{% set mots = [
+  "∑ Apprendre",
+  "‹/› Innover",
+  "∞ Rechercher",
+  "✦ Réussir"
+] %}
+{% set profils = [
+  "Super administrateur",
+  "Chef du département",
+  "Administration",
+  "Professeur",
+  "Doctorant"
+] %}
+{% macro icon(name) %}
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+{% if name == 'file' %}<path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6m-6 4h6"/>
+{% elseif name == 'search' %}<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>
+{% elseif name == 'calendar' %}<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h3m2 0h3"/>
+{% elseif name == 'server' %}<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6m-6 9h6"/>
+{% elseif name == 'mail' %}<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/>
+{% elseif name == 'megaphone' %}<path d="m3 9 18-5v14L3 13zM7 14l2 6h3l-2-5"/>
+{% elseif name == 'book' %}<path d="M12 5v16M3 4h4c3 0 5 2 5 3 0-1 2-3 5-3h4v15h-4c-3 0-5 1-5 2-1-1-2-2-5-2H3z"/>
+{% elseif name == 'layers' %}<path d="m12 3 9 5-9 5-9-5 9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>
+{% elseif name == 'research' %}<path d="M10 3h4m-3 0v8l-6 8a1 1 0 0 0 1 2h12a1 1 0 0 0 1-2l-6-8V3M8 16h8"/>
+{% elseif name == 'globe' %}<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+{% elseif name == 'user' %}<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+{% elseif name == 'arrow' %}<path d="M5 12h14m-6-6 6 6-6 6"/>
+{% elseif name == 'spark' %}<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/>
+{% elseif name == 'check' %}<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>
+{% endif %}</svg>
+{% endmacro %}
+{% macro heading(item, identifiant, action, actionLabel) %}
+<header class="section-heading" data-reveal>
+    <div><span class="badge badge-section"><span></span>{{ item.badge }}</span>
+    <h2 id="{{ identifiant }}-titre">{{ item.before }} <span class="gradient-title">{{ item.accent }}</span></h2>
+    <p>{{ item.description }}</p></div>
+    {% if action %}<a class="btn btn-secondary" href="{{ action }}">{{ actionLabel }} ↗</a>{% endif %}
 </header>
-<body>
-<img
-    class="vitrine-avatar"
-    data-vitrine-avatar
-    data-man-src="{{ asset('images/etudiant-fsac-optimise.webp') }}"
-    data-woman-src="{{ asset('images/etudiante-fsac-optimisee.webp') }}"
-    alt="Mon avatar"
->
-</body>
+{% endmacro %}
+{% macro card(item) %}
+{% import _self as ui %}
+<article class="card" data-card>
+    <div class="card-top"><span class="icon-tile">{{ ui.icon(item.icon) }}</span><span class="badge badge-access">{{ item.badge }}</span></div>
+    <h3>{{ item.title }}</h3>
+    <p>{{ item.description }}</p>
+    {% if item.urgent|default(false) %}<span class="badge badge-error" data-urgent="{{ item.popup|default(false) ? 'true' : 'false' }}">Urgent</span>{% endif %}
+    {% if item.link|default('') %}<a class="card-link" href="{{ item.link }}" target="_blank" rel="noopener noreferrer">{{ item.cta }} {{ ui.icon('arrow') }}</a>{% endif %}
+    {% if item.detail|default('') %}<details class="card-detail"><summary>En savoir plus</summary><p>{{ item.detail }}</p></details>{% endif %}
+</article>
+{% endmacro %}
+{% import _self as ui %}
+<!-- 03 – VITRINE : toutes les sections dans la même page -->
+<div id="vitrine">
+  <header class="site-header">
+    <div class="container nav-row">
+      <a class="brand" href="#accueil"><img src="{{ asset('avatars/fsac/dmi-icon.svg') }}" alt=""><span><strong>DMI <em>Digital</em></strong><small>Mathématiques &amp; Informatique · FSAC</small></span></a>
+      <nav id="menu" class="nav-links" aria-label="Navigation principale">
+        {% for lien in navigation %}<a href="#{{ lien.id }}">{{ lien.label }}</a>{% endfor %}
+      </nav>
+      <div class="nav-actions"><button class="btn btn-icon" type="button" data-theme-toggle aria-label="Changer de thème">☾</button><button class="btn btn-secondary avatar-nav" type="button" data-go="avatar">Avatar</button><button type="button" class="btn btn-icon menu-toggle" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu">☰</button><a class="btn btn-primary" href="#connexion" data-auth>Connexion ↗</a></div>
+    </div>
+  </header>
+  <div class="container journey" id="accueil">
+    {# Un seul SVG pour le trait et le guide : ils partagent le même repère. #}
+    <svg class="journey-track" aria-hidden="true" focusable="false" preserveAspectRatio="none">
+        <defs>
+            <linearGradient id="rail-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop stop-color="#416bf1"/>
+                <stop offset=".5" stop-color="#8364e9"/>
+                <stop offset="1" stop-color="#308edd"/>
+            </linearGradient>
+            <clipPath id="rail-avatar-clip"><circle cx="0" cy="0" r="14"/></clipPath>
+        </defs>
+        <path class="rail-base"/>
+        <path class="rail-progress"/>
+        <g class="rail-guide" visibility="hidden">
+            <circle class="rail-avatar-background" r="16"/>
+            <image class="rail-avatar-image" x="-14" y="-14" width="28" height="28"
+                   clip-path="url(#rail-avatar-clip)" preserveAspectRatio="xMidYMin slice"
+                   data-vitrine-avatar
+                   href="{{ asset('avatars/fsac/etudiant-fsac-optimise.webp') }}"
+                   data-man-src="{{ asset('avatars/fsac/etudiant-fsac-optimise.webp') }}"
+                   data-woman-src="{{ asset('avatars/fsac/etudiante-fsac-optimisee.webp') }}"/>
+            <circle class="rail-avatar-outline" r="16"/>
+        </g>
+    </svg>
+    <!-- HERO -->
+    <section class="hero panel" aria-labelledby="hero-titre" data-node data-side="right">
+      <div class="hero-copy">
+        <span class="badge badge-section"><span></span> FSAC · Université Hassan II de Casablanca</span>
+        <h1 id="hero-titre">DMI Digital.<br><span class="gradient-title">Travailler autrement.</span></h1>
+        <p>Le numérique au service de la communauté universitaire. Retrouvez les démarches, les formations et les ressources du département dans un espace unique.</p>
+        <div class="actions"><a class="btn btn-primary" href="#services">Explorer les services {{ ui.icon('arrow') }}</a><a class="btn btn-secondary" href="#connexion" data-auth>Mon espace ↗</a></div>
+        <div class="hero-state"><span class="badge badge-pending">Portail en préparation</span><span>Les services seront activés progressivement.</span></div>
+      </div>
+      <div class="hero-guide">
+        <div class="avatar-stage hero-stage"><div class="avatar-halo"></div><img class="avatar-main" data-vitrine-avatar src="{{ asset('avatars/fsac/etudiant-fsac-optimise.webp') }}" data-man-src="{{ asset('avatars/fsac/etudiant-fsac-optimise.webp') }}" data-woman-src="{{ asset('avatars/fsac/etudiante-fsac-optimisee.webp') }}" alt="Guide étudiant">
+          <div class="orbit-words" aria-label="Apprendre, innover, rechercher, réussir">
+            {% for mot in mots %}<span class="orbit-position orbit-{{ loop.index0 }}"><span class="float-word">{{ mot }}</span></span>{% endfor %}
+          </div>
+        </div>
+        <div class="avatar-switch avatar-mini" role="group" aria-label="Changer de guide"><button type="button" data-select-avatar="man" aria-pressed="true" aria-label="Guide homme"><img src="{{ asset('avatars/fsac/etudiant-fsac-optimise.webp') }}" alt=""></button><button type="button" data-select-avatar="woman" aria-pressed="false" aria-label="Guide femme"><img src="{{ asset('avatars/fsac/etudiante-fsac-optimisee.webp') }}" alt=""></button><button type="button" data-go="avatar" aria-label="Retour au choix du guide">↗</button></div>
+      </div>
+      <div class="metrics" aria-label="Chiffres du projet"><div><span class="metric-number gradient-title">{{ services|length }}</span><span>Démarches prévues</span></div><div><span class="metric-number gradient-title">{{ services|filter(service => service.sansCompte)|length }}</span><span>Sans compte étudiant</span></div><div><span class="metric-number gradient-title">{{ profils|length }}</span><span>Profils prévus</span></div><div><span class="metric-number gradient-title">{{ formations|filter(formation => formation.estCycle)|length }}</span><span>Cycles d’études</span></div></div>
+      <a href="#services" class="hero-scroll">Découvrir le département ↓</a>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="journey-section" id="services" data-node data-side="left" aria-labelledby="services-titre">
+      <span class="journey-point" aria-hidden="true"></span>
+      {{ ui.heading(sections.services, 'services', '', '') }}
+      <div class="card-grid" data-list="services" data-reveal>{% for service in services %}{{ ui.card(service) }}{% endfor %}</div>
+      <div class="section-end"><button class="btn btn-secondary" type="button" data-expand="services" aria-expanded="false" hidden>Voir tous les services · {{ services|length }} {{ ui.icon('arrow') }}</button></div>
+    </section>
+
+    <!-- ANNONCES ET ACTUALITÉS -->
+    <section class="journey-section" id="actualites" data-node data-side="right" aria-labelledby="actualites-titre">
+      <span class="journey-point" aria-hidden="true"></span>
+      {{ ui.heading(sections.actualites, 'actualites', 'https://fsac.univh2c.ma/front/annonces.html', 'Toutes les annonces') }}
+      <div class="news-banner" data-reveal><div class="news-label"><span class="live-dot"></span> À la une</div><div class="news-track" aria-live="off">
+        <a href="https://fsac.univh2c.ma/front/annonces.html">Consulter les annonces officielles de la faculté ↗</a><a href="https://fsac.univh2c.ma/front/events.html">Découvrir les événements de la FSAC ↗</a><a href="#services">Découvrir les démarches prévues dans DMI Digital →</a>
+      </div><div class="news-controls"><button type="button" data-news="prev" aria-label="Actualité précédente">‹</button><button type="button" data-news="pause" aria-label="Mettre en pause" aria-pressed="false">Ⅱ</button><button type="button" data-news="next" aria-label="Actualité suivante">›</button></div></div>
+      <div class="card-grid" data-list="actualites" data-reveal>{% for actualite in actualites %}{{ ui.card(actualite) }}{% endfor %}</div>
+      <div class="section-end"><button class="btn btn-secondary" type="button" data-expand="actualites" aria-expanded="false" hidden>Voir toutes les publications · {{ actualites|length }} {{ ui.icon('arrow') }}</button></div>
+    </section>
+
+    <!-- DÉPARTEMENT -->
+    <section class="journey-section" id="departement" data-node data-side="left" aria-labelledby="departement-titre">
+      <span class="journey-point" aria-hidden="true"></span>
+      {{ ui.heading(sections.departement, 'departement', '', '') }}
+      <div class="chief panel" data-reveal>
+        <div class="chief-profile"><div class="chief-portrait">{% if chef.photo %}<img src="{{ asset(chef.photo) }}" alt="Portrait du chef du département">{% else %}{{ ui.icon('user') }}{% endif %}</div><span class="badge badge-section"><span></span> Direction du département</span><h3>{{ chef.nom|default('Chef du département') }}</h3><p>Mathématiques &amp; Informatique · FSAC</p></div>
+        <div class="chief-message"><span class="eyebrow">Mot du chef du département</span><h3>Former, rechercher, innover.</h3>
+          {% if chef.message %}<blockquote>{{ chef.message }}</blockquote>{% else %}<p>Le message officiel du chef du département sera publié ici après sa validation. Aucun message ni nom fictif n’est attribué à la direction.</p>{% endif %}
+        </div>
+      </div>
+      <div class="department-metrics" data-reveal>{% for chiffre in chiffres %}<article class="card stat"><strong class="gradient-title">{% if chiffre.valeur is null %}—{% else %}{{ chiffre.valeur }}{% endif %}</strong><h3>{{ chiffre.label }}</h3>{% if chiffre.valeur is null %}<p>Non publié</p>{% endif %}</article>{% endfor %}</div>
+    </section>
+
+    <!-- FORMATIONS ET LABORATOIRES -->
+    <section class="journey-section" id="formations" data-node data-side="right" aria-labelledby="formations-titre">
+      <span class="journey-point" aria-hidden="true"></span>
+      {{ ui.heading(sections.formations, 'formations', '', '') }}
+      <div class="card-grid formation-grid" data-list="formations" data-reveal>{% for formation in formations %}{{ ui.card(formation) }}{% endfor %}</div>
+      <div class="section-end"><button class="btn btn-secondary" type="button" data-expand="formations" aria-expanded="false" hidden>Voir les formations et laboratoires {{ ui.icon('arrow') }}</button></div>
+    </section>
+
+    <!-- RESSOURCES -->
+    <section class="journey-section" id="ressources" data-node data-side="left" aria-labelledby="ressources-titre">
+      <span class="journey-point" aria-hidden="true"></span>
+      {{ ui.heading(sections.ressources, 'ressources', '', '') }}
+      <div class="card-grid" data-list="ressources" data-reveal>{% for ressource in ressources %}{{ ui.card(ressource) }}{% endfor %}</div>
+    </section>
+
+    <!-- FIN DE VISITE -->
+    <section class="end-panel panel" id="fin" data-node data-side="right" aria-labelledby="fin-titre" data-reveal>
+      <div class="end-icon">{{ ui.icon('check') }}</div>
+      <span class="badge badge-section"><span></span> Parcours terminé</span>
+      <h2 id="fin-titre">La visite s’achève.<br><span class="gradient-title">Votre histoire continue.</span></h2>
+      <p>Merci d’avoir parcouru DMI Digital. Que chaque découverte vous rapproche de votre avenir universitaire.</p>
+      <div class="actions"><a class="btn btn-primary" href="#connexion" data-auth>Accéder à mon espace ↗</a><a class="btn btn-secondary" href="#accueil">Revenir au début ↑</a></div>
+    </section>
+  </div>
+  <footer class="site-footer"><div class="container footer-row"><a class="brand" href="#accueil"><img src="{{ asset('avatars/fsac/dmi-icon.svg') }}" alt=""><span><strong>DMI <em>Digital</em></strong><small>FSAC · Université Hassan II de Casablanca</small></span></a><a href="https://fsac.univh2c.ma/front/index.html">Site officiel de la faculté ↗</a><span>Portail DMI · Projet en préparation</span></div></footer>
+  <noscript><p class="noscript-note">Les informations sont accessibles sans JavaScript. L’introduction, les animations, les raccourcis et le choix de thème nécessitent JavaScript.</p></noscript>
+  <button class="shortcut-tab" aria-label="Accès rapides" type="button" data-open-shortcuts>⌘ <span>Accès rapides</span></button>
+  <dialog id="shortcuts" class="dmi-dialog"><div class="dialog-heading"><h2>Accès rapides</h2><button type="button" data-dialog-close aria-label="Fermer">×</button></div><div class="shortcut-list"><a href="#services" data-dialog-close>Mes démarches {{ ui.icon('arrow') }}</a><a href="#actualites" data-dialog-close>Actualités {{ ui.icon('arrow') }}</a><a href="#formations" data-dialog-close>Formations et laboratoires {{ ui.icon('arrow') }}</a><a href="#ressources" data-dialog-close>Ressources utiles {{ ui.icon('arrow') }}</a></div></dialog>
+</div>
+<!-- Connexion : point de raccordement à Symfony Security à l’étape suivante -->
+<dialog id="connexion" class="dmi-dialog"><div class="dialog-heading"><h2>Espace utilisateur</h2><button type="button" data-dialog-close aria-label="Fermer">×</button></div><p>La connexion sera activée lors de la prochaine étape du projet. Les étudiants pourront déposer et suivre leurs demandes sans compte.</p><button type="button" class="btn btn-primary" data-dialog-close>Compris</button></dialog>
+<dialog id="urgence" class="dmi-dialog"><div class="dialog-heading"><h2>Information urgente</h2><button type="button" data-dialog-close aria-label="Fermer">×</button></div><div data-urgent-content></div><button class="btn btn-primary" type="button" data-dialog-close>Compris</button></dialog>

@@ -289,3 +289,7 @@ section.footer-avatar-container {
         display: none;
     }
 }
+/* Lien de passage de l'introduction, sans modifier la composition existante. */
+.intro-skip { border:0; background:transparent; color:var(--font-seconde); font:inherit; font-size:13px; padding:10px; cursor:pointer; }
+.intro-skip:hover { color:var(--font-title-span); text-decoration:underline; }
+@media(max-width:768px) { .intro-skip { font-size:11px; } }

@@ -1,13 +1,10 @@
-
 {% extends 'base.html.twig' %}
 
 {% block title %}FSAC | DMI Digital{% endblock %}
 
 {% block body %}
 
-<main id="fsac-app">
-
-    <div data-stage="loading">
+    <div data-stage="loading" class="dmi-page" hidden>
         {% include 'components/loading-page.html.twig' %}
     </div>
 
@@ -15,10 +12,8 @@
         {% include 'components/chose-avatar.html.twig' %}
     </div>
 
-    <div data-stage="vitrine" hidden>
+    <div data-stage="vitrine" class="dmi-page">
         {% include 'components/vitrine.html.twig' %}
     </div>
-
-</main>
 
 {% endblock %}
