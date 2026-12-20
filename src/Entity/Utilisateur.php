@@ -31,12 +31,6 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $email = null;
 
     /**
-     * @var list<string> The user roles
-     */
-    #[ORM\Column]
-    private array $roles = [];
-
-    /**
      * @var string The hashed password
      */
     #[ORM\Column]
@@ -95,25 +89,19 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /**
-     * @see UserInterface
+     * @return list<string>
      */
     public function getRoles(): array
     {
-        $roles = $this->roles;
+        $roles = ['ROLE_USER'];
 
-        $roles[] = 'ROLE_USER';
+        foreach ($this->rolesMetier as $role) {
+            if ($role->getCode() !== null) {
+                $roles[] = $role->getCode();
+            }
+        }
 
         return array_values(array_unique($roles));
-    }
-
-    /**
-     * @param list<string> $roles
-     */
-    public function setRoles(array $roles): static
-    {
-        $this->roles = array_values(array_unique($roles));
-
-        return $this;
     }
 
     /**
