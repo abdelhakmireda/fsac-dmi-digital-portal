@@ -1,0 +1,10 @@
+{{ form_start(form, {attr: {class: 'dmi-form'}}) }}
+    {{ form_errors(form) }}
+    {{ form_row(form.code) }}
+    {{ form_row(form.libelle) }}
+    {{ form_row(form.description) }}
+    <div class="dmi-actions">
+        <button class="dmi-btn dmi-btn-primary" type="submit">{{ button_label|default('Enregistrer') }}</button>
+        <a class="dmi-btn" href="{{ path('app_role_index') }}">Annuler</a>
+    </div>
+{{ form_end(form) }}

@@ -1,0 +1,20 @@
+{% extends 'admin/layout.html.twig' %}
+{% block title %}DMI Digital | {{ role.libelle }}{% endblock %}
+{% block breadcrumb %}Rôles / Détails{% endblock %}
+{% block page_title %}{{ role.libelle }}{% endblock %}
+{% block page_description %}Informations du rôle métier.{% endblock %}
+{% block page_actions %}
+    <a class="dmi-btn" href="{{ path('app_role_index') }}">Retour aux rôles</a>
+    <a class="dmi-btn dmi-btn-primary" href="{{ path('app_role_edit', {id: role.id}) }}">{{ ux_icon('lucide:pencil', {'aria-hidden': 'true'}) }} Modifier</a>
+{% endblock %}
+{% block admin_content %}
+    <section class="dmi-panel dmi-form-panel">
+        <dl class="dmi-definition">
+            <dt>Code</dt><dd><span class="dmi-code">{{ role.code }}</span></dd>
+            <dt>Libellé</dt><dd>{{ role.libelle }}</dd>
+            <dt>Description</dt><dd>{{ role.description|default('—') }}</dd>
+            <dt>Création</dt><dd>{{ role.dateCreation ? role.dateCreation|date('d/m/Y H:i') : '—' }}</dd>
+            <dt>Dernière modification</dt><dd>{{ role.dateModification ? role.dateModification|date('d/m/Y H:i') : '—' }}</dd>
+        </dl>
+    </section>
+{% endblock %}

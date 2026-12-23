@@ -4,6 +4,7 @@ import './styles/pages/loading.css';
 import './styles/pages/chose-avatar.css';
 import './styles/pages/vitrine.css';
 import { mountVitrine } from './vitrine.js';
+import './styles/pages/admin.css';
 
 // Un seul point d'entrée : intro + avatar + thème + vitrine + Turbo.
 const html = document.documentElement;
