@@ -1,0 +1,51 @@
+{% extends 'admin/layout.html.twig' %}
+{% block title %}DMI Digital | Rôles{% endblock %}
+{% block breadcrumb %}Rôles{% endblock %}
+{% block page_title %}Rôles et permissions{% endblock %}
+{% block page_description %}Consultez et gérez les rôles métier de la plateforme.{% endblock %}
+{% block page_actions %}
+    <a class="dmi-btn dmi-btn-primary" href="{{ path('app_role_new') }}">
+        {{ ux_icon('lucide:plus', {'aria-hidden': 'true'}) }} Ajouter un rôle
+    </a>
+{% endblock %}
+{% block admin_content %}
+    <div class="dmi-stat">
+        <span class="dmi-stat-icon">{{ ux_icon('lucide:shield-check', {'aria-hidden': 'true'}) }}</span>
+        <div><small>Total des rôles</small><strong>{{ roles|length }}</strong></div>
+    </div>
+    <section class="dmi-panel" data-controller="dmi-table">
+        <header class="dmi-panel-heading">
+            <div><h2>Rôles du portail</h2><p>Les identifiants techniques sont utilisés pour contrôler les accès.</p></div>
+        </header>
+        <div class="dmi-table-box">
+            <div class="dmi-table-toolbar">
+                <label class="dmi-search">
+                    {{ ux_icon('lucide:search', {'aria-hidden': 'true'}) }}
+                    <input type="search" placeholder="Rechercher un rôle…" aria-label="Rechercher un rôle"
+                           data-dmi-table-target="query" data-action="input->dmi-table#filter">
+                </label>
+                <span class="dmi-muted" data-dmi-table-target="count" aria-live="polite">{{ roles|length }} rôle(s)</span>
+            </div>
+            <div class="dmi-table-scroll">
+                <table class="dmi-table">
+                    <thead><tr><th>Rôle</th><th>Code</th><th>Description</th><th>Créé le</th><th>Actions</th></tr></thead>
+                    <tbody>
+                    {% for role in roles %}
+                        <tr data-dmi-table-target="row">
+                            <td><div class="dmi-table-identity"><span class="dmi-mini-icon">{{ ux_icon('lucide:shield-check', {'aria-hidden': 'true'}) }}</span><strong>{{ role.libelle }}</strong></div></td>
+                            <td><span class="dmi-code">{{ role.code }}</span></td>
+                            <td class="dmi-description">{{ role.description|default('—') }}</td>
+                            <td class="dmi-nowrap">{{ role.dateCreation ? role.dateCreation|date('d/m/Y') : '—' }}</td>
+                            <td><div class="dmi-actions">
+                                <a class="dmi-icon-button" title="Consulter" aria-label="Consulter {{ role.libelle }}" href="{{ path('app_role_show', {id: role.id}) }}">{{ ux_icon('lucide:eye', {'aria-hidden': 'true'}) }}</a>
+                                <a class="dmi-icon-button" title="Modifier" aria-label="Modifier {{ role.libelle }}" href="{{ path('app_role_edit', {id: role.id}) }}">{{ ux_icon('lucide:pencil', {'aria-hidden': 'true'}) }}</a>
+                            </div></td>
+                        </tr>
+                    {% endfor %}
+                    <tr data-dmi-table-target="empty" {% if roles|length > 0 %}hidden{% endif %}><td colspan="5" class="dmi-empty">Aucun rôle trouvé.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+{% endblock %}

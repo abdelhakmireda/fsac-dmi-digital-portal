@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}DMI Digital | Espace de travail{% endblock %}
+
+{% block body %}
+{% set profil = 'Espace personnel' %}
+{% if is_granted('ROLE_SUPER_ADMIN') %}
+    {% set profil = 'Super administrateur' %}
+{% elseif is_granted('ROLE_CHEF_DEPARTEMENT') %}
+    {% set profil = 'Chef de département' %}
+{% elseif is_granted('ROLE_ADMINISTRATION') %}
+    {% set profil = 'Administration' %}
+{% elseif is_granted('ROLE_PROFESSEUR') %}
+    {% set profil = 'Professeur' %}
+{% elseif is_granted('ROLE_DOCTORANT') %}
+    {% set profil = 'Doctorant' %}
+{% endif %}
+{% set nom = app.user ? app.user.nomComplet : 'Non connecté' %}
+
+<div class="dmi-workspace" data-controller="dmi-workspace"
+     data-action="keydown.esc@window->dmi-workspace#close">
+    {% include 'admin/_sidebar.html.twig' with {profil: profil} %}
+    <button type="button" class="dmi-backdrop" aria-label="Fermer le menu"
+            data-dmi-workspace-target="backdrop" data-action="dmi-workspace#close" hidden></button>
+    <section class="dmi-main">
+        <header class="dmi-topbar">
+            <div class="dmi-topbar-start">
+                <button type="button" class="dmi-icon-button dmi-mobile-toggle"
+                        aria-label="Ouvrir le menu" aria-controls="dmi-sidebar" aria-expanded="false"
+                        data-dmi-workspace-target="toggle" data-action="dmi-workspace#toggle">
+                    {{ ux_icon('lucide:menu', {'aria-hidden': 'true'}) }}
+                </button>
+                <div class="dmi-breadcrumb">Espace DMI <span>/</span>
+                    <strong>{% block breadcrumb %}Tableau de bord{% endblock %}</strong>
+                </div>
+            </div>
+            <div class="dmi-topbar-end">
+                <button type="button" class="dmi-icon-button" data-theme-toggle aria-label="Changer le thème">
+                    {{ ux_icon('lucide:sun', {class: 'theme-switch__sun', 'aria-hidden': 'true'}) }}
+                    {{ ux_icon('lucide:moon', {class: 'theme-switch__moon', 'aria-hidden': 'true'}) }}
+                </button>
+                <div class="dmi-profile">
+                    <span class="dmi-avatar">{{ app.user ? ((app.user.prenom|default('')|slice(0, 1)) ~ (app.user.nom|default('')|slice(0, 1)))|upper : 'D' }}</span>
+                    <div><strong>{{ nom }}</strong><small>{{ profil }}</small></div>
+                </div>
+            </div>
+        </header>
+        <div class="dmi-page">
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="dmi-alert dmi-alert--{{ type }}" role="{{ type in ['error', 'danger'] ? 'alert' : 'status' }}">{{ message }}</div>
+                {% endfor %}
+            {% endfor %}
+            <div class="dmi-page-heading">
+                <div>
+                    <h1>{% block page_title %}Tableau de bord{% endblock %}</h1>
+                    <p>{% block page_description %}Votre espace de travail universitaire.{% endblock %}</p>
+                </div>
+                <div class="dmi-actions">{% block page_actions %}{% endblock %}</div>
+            </div>
+            {% block admin_content %}{% endblock %}
+        </div>
+    </section>
+</div>
+{% endblock %}

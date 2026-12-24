@@ -1,0 +1,80 @@
+{# Une seule liste : pour rendre une rubrique disponible, remplacer route: null par son nom de route réel. #}
+{% set super = 'ROLE_SUPER_ADMIN' %}
+{% set chef = 'ROLE_CHEF_DEPARTEMENT' %}
+{% set administratif = 'ROLE_ADMINISTRATION' %}
+{% set professeur = 'ROLE_PROFESSEUR' %}
+{% set doctorant = 'ROLE_DOCTORANT' %}
+{% set current = app.request.attributes.get('_route')|default('') %}
+{% set groups = [
+    {title: 'Espace de travail', items: [
+        {label: 'Tableau de bord', icon: 'layout-dashboard', route: 'app_dashboard', prefix: 'app_dashboard', roles: ['ROLE_USER']},
+        {label: 'Mes demandes', icon: 'files', route: null, roles: [super, chef, professeur, doctorant]},
+        {label: 'Demandes & suivi', icon: 'clipboard-list', route: null, roles: [super, chef, administratif]},
+        {label: 'Réservation de salles', icon: 'calendar-days', route: null, roles: [super, chef, administratif, professeur]},
+        {label: 'Calendrier', icon: 'calendar', route: null, roles: [super, chef, administratif, professeur]},
+        {label: 'Machines virtuelles', icon: 'server', route: null, roles: [super, chef, professeur, doctorant]}
+    ]},
+    {title: 'Département', items: [
+        {label: 'Utilisateurs', icon: 'users', route: null, roles: [super, chef]},
+        {label: 'Pédagogie', icon: 'book-open', route: null, roles: [super, chef, administratif, professeur]},
+        {label: 'Vitrine & contenus', icon: 'globe', route: null, roles: [super, chef]}
+    ]},
+    {title: 'Configuration', items: [
+        {label: 'Rôles & permissions', icon: 'shield-check', route: 'app_role_index', prefix: 'app_role_', roles: [super]},
+        {label: 'Apparence globale', icon: 'palette', route: null, roles: [super]},
+        {label: 'Journal d’activité', icon: 'history', route: null, roles: [super, chef]}
+    ]}
+] %}
+<aside class="dmi-sidebar" id="dmi-sidebar" data-dmi-workspace-target="sidebar">
+    <div class="dmi-brand-row">
+        <a class="dmi-brand" href="{{ path('app_home') }}">
+            <img src="{{ asset('avatars/fsac/dmi-icon.svg') }}" width="34" height="34" alt="">
+            <span><strong>DMI Digital</strong><small>WORKSPACE · FSAC</small></span>
+        </a>
+        <button type="button" class="dmi-icon-button dmi-mobile-toggle" aria-label="Fermer le menu"
+                data-action="dmi-workspace#close">{{ ux_icon('lucide:x', {'aria-hidden': 'true'}) }}</button>
+    </div>
+    <div class="dmi-role-panel">
+        <span class="dmi-role-symbol">{{ ux_icon('lucide:shield-check', {'aria-hidden': 'true'}) }}</span>
+        <span><strong>{{ profil }}</strong><small>Mathématiques & informatique</small></span>
+    </div>
+    <nav class="dmi-nav" aria-label="Navigation de l’espace DMI">
+        {% for group in groups %}
+            {% set allowed = [] %}
+            {% for item in group.items %}
+                {% set visible = false %}
+                {% for role in item.roles %}
+                    {% if is_granted(role) %}{% set visible = true %}{% endif %}
+                {% endfor %}
+                {% if visible %}{% set allowed = allowed|merge([item]) %}{% endif %}
+            {% endfor %}
+            {% if allowed is not empty %}
+                <div class="dmi-nav-group">
+                    <h2>{{ group.title }}</h2>
+                    {% for item in allowed %}
+                        {% set active = item.route and (current starts with (item.prefix|default(item.route))) %}
+                        {% if item.route %}
+                            <a class="dmi-nav-link{{ active ? ' is-active' : '' }}" href="{{ path(item.route) }}"
+                               {% if active %}aria-current="page"{% endif %}>
+                                {{ ux_icon('lucide:' ~ item.icon, {'aria-hidden': 'true'}) }}
+                                <span>{{ item.label }}</span>
+                            </a>
+                        {% else %}
+                            <span class="dmi-nav-link is-unavailable" aria-disabled="true" title="Module à venir">
+                                {{ ux_icon('lucide:' ~ item.icon, {'aria-hidden': 'true'}) }}
+                                <span>{{ item.label }}</span><small>À venir</small>
+                            </span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endfor %}
+    </nav>
+    <div class="dmi-sidebar-footer">
+        <a class="dmi-nav-link" href="{{ path('app_home') }}">
+            {{ ux_icon('lucide:globe', {'aria-hidden': 'true'}) }}<span>Vitrine publique</span>
+        </a>
+        {# Après création de la route app_logout, ajouter ici un formulaire POST avec le jeton CSRF. #}
+        <small>DMI Digital · FSAC</small>
+    </div>
+</aside>

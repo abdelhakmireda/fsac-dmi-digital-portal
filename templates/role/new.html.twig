@@ -1,0 +1,11 @@
+{% extends 'admin/layout.html.twig' %}
+{% block title %}DMI Digital | Ajouter un rôle{% endblock %}
+{% block breadcrumb %}Rôles / Ajouter{% endblock %}
+{% block page_title %}Ajouter un rôle{% endblock %}
+{% block page_description %}Définissez un nouveau rôle métier.{% endblock %}
+{% block page_actions %}<a class="dmi-btn" href="{{ path('app_role_index') }}">Retour aux rôles</a>{% endblock %}
+{% block admin_content %}
+    <section class="dmi-panel dmi-form-panel">
+        {{ include('role/_form.html.twig', {button_label: 'Créer le rôle'}) }}
+    </section>
+{% endblock %}

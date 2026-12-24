@@ -1,0 +1,21 @@
+{% extends 'admin/layout.html.twig' %}
+{% block title %}DMI Digital | Tableau de bord{% endblock %}
+{% block page_title %}Bonjour, {{ app.user.prenom }}{% endblock %}
+{% block page_description %}Retrouvez les fonctionnalités disponibles pour votre compte.{% endblock %}
+{% block admin_content %}
+    <section class="dmi-panel">
+        <div class="dmi-panel-heading"><h2>Vos accès</h2></div>
+        <div class="dmi-access-list">
+            {% for role in app.user.rolesMetier %}
+                <span class="dmi-code">{{ role.libelle }}</span>
+            {% else %}
+                <p>Aucun rôle métier ne vous a encore été attribué.</p>
+            {% endfor %}
+        </div>
+        {% if is_granted('ROLE_SUPER_ADMIN') %}
+            <a class="dmi-btn dmi-btn-primary" href="{{ path('app_role_index') }}">
+                {{ ux_icon('lucide:shield-check', {'aria-hidden': 'true'}) }} Gérer les rôles
+            </a>
+        {% endif %}
+    </section>
+{% endblock %}

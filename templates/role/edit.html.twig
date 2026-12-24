@@ -1,0 +1,11 @@
+{% extends 'admin/layout.html.twig' %}
+{% block title %}DMI Digital | Modifier un rôle{% endblock %}
+{% block breadcrumb %}Rôles / Modifier{% endblock %}
+{% block page_title %}Modifier {{ role.libelle }}{% endblock %}
+{% block page_description %}Modifiez les informations de ce rôle. Les codes système doivent rester stables.{% endblock %}
+{% block page_actions %}<a class="dmi-btn" href="{{ path('app_role_index') }}">Retour aux rôles</a>{% endblock %}
+{% block admin_content %}
+    <section class="dmi-panel dmi-form-panel">
+        {{ include('role/_form.html.twig', {button_label: 'Enregistrer'}) }}
+    </section>
+{% endblock %}
